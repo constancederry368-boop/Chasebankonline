@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chase Bank</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0B3C7C',
+                        secondary: '#1152a3',
+                        accent: '#E6F0FA',
+                        dark: '#1C1C1E',
+                        light: '#F4F5F7'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-light text-dark h-screen overflow-hidden flex flex-col font-sans select-none relative">
+
+    <input type="file" id="profile-upload" accept="image/*" class="hidden">
+
+    <div id="loader" class="fixed inset-0 bg-white z-[100] flex flex-col items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="w-16 h-16 border-4 border-accent border-t-primary rounded-full animate-spin"></div>
+        <p class="mt-4 text-primary font-semibold tracking-wide">Securely connecting...</p>
+    </div>
+
+    <!-- Login View -->
+    <div id="login-view" class="fixed inset-0 bg-white z-50 flex flex-col transition-transform duration-500 transform translate-x-0">
+        <div class="h-48 bg-primary relative overflow-hidden flex items-center justify-center rounded-b-3xl shadow-lg">
+            <div class="absolute inset-0 bg-gradient-to-br from-primary to-secondary opacity-90"></div>
+            <div class="absolute -top-10 -left-10 w-40 h-40 bg-white opacity-5 rounded-full"></div>
+            <div class="absolute -bottom-10 -right-10 w-40 h-40 bg-white opacity-5 rounded-full"></div>
+            
+            <div class="relative z-10 flex flex-col items-center">
+                <i class="fa-solid fa-building-columns text-white text-5xl mb-2"></i>
+                <h1 class="text-white text-3xl font-bold tracking-tight">Chase Bank</h1>
+            </div>
+        </div>
+
+        <div class="flex-1 px-8 pt-10 flex flex-col">
+            <h2 class="text-2xl font-semibold mb-6 text-gray-800">Welcome Back</h2>
+            
+            <div class="space-y-5">
+                <div class="relative">
+                    <input type="text" id="username" class="w-full border-b-2 border-gray-300 py-3 focus:outline-none focus:border-primary transition-colors text-lg" placeholder="Username">
+                    <i class="fa-regular fa-user absolute right-2 top-4 text-gray-400"></i>
+                </div>
+                <div class="relative">
+                    <input type="password" id="password" class="w-full border-b-2 border-gray-300 py-3 focus:outline-none focus:border-primary transition-colors text-lg" placeholder="Password">
+                    <i class="fa-solid fa-lock absolute right-2 top-4 text-gray-400"></i>
+                </div>
+                
+                <div class="flex justify-between items-center text-sm mt-2">
+                    <label class="flex items-center space-x-2 text-gray-600">
+                        <input type="checkbox" class="form-checkbox text-primary rounded" checked>
+                        <span>Remember me</span>
+                    </label>
+                    <a href="#" class="text-primary font-medium hover:underline">Forgot Password?</a>
+                </div>
+            </div>
+
+            <button onclick="handleLogin()" class="mt-10 w-full bg-primary text-white py-4 rounded-xl font-bold text-lg shadow-md hover:bg-secondary transition-all active:scale-95 flex items-center justify-center gap-2">
+                Sign In
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+
+            <div class="mt-auto mb-8 text-center">
+                <p class="text-gray-500 text-sm">Don't have an account? <a href="#" onclick="openCreateAccount()" class="text-primary font-bold">Open an account</a></p>
+                <div class="flex justify-center gap-6 mt-6 text-primary text-2xl">
+                    <i class="fa-solid fa-fingerprint opacity-70 cursor-pointer active:scale-95"></i>
+                    <i class="fa-solid fa-face-smile opacity-70 cursor-pointer active:scale-95"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Account View -->
+    <div id="create-account-view" class="fixed inset-0 bg-white z-[60] flex flex-col transition-transform duration-500 transform translate-x-full overflow-y-auto">
+        <div class="h-32 bg-primary relative overflow-hidden flex items-center px-6 rounded-b-3xl shadow-md">
+            <button onclick="closeCreateAccount()" class="text-white z-20 p-2 -ml-2 active:scale-90 transition-transform">
+                <i class="fa-solid fa-chevron-left text-xl"></i>
+            </button>
+            <h1 class="text-white text-xl font-bold ml-4 relative z-20">Open an Account</h1>
+            <div class="absolute inset-0 bg-gradient-to-br from-primary to-secondary opacity-90 z-10"></div>
+        </div>
+
+        <div class="flex-1 px-8 pt-8 flex flex-col pb-8">
+            <h2 class="text-2xl font-semibold mb-2 text-gray-800">Join Chase Bank</h2>
+            <p class="text-gray-500 text-sm mb-6">Create your digital banking profile.</p>
+            
+            <div class="space-y-5">
+                <div class="relative">
+                    <label class="text-xs font-semibold text-gray-500 mb-1 block">Full Name</label>
+                    <input type="text" id="reg-name" class="w-full border-b-2 border-gray-300 py-2 focus:outline-none focus:border-primary transition-colors text-lg" placeholder="e.g. Jane Smith">
+                </div>
+                <div class="relative">
+                    <label class="text-xs font-semibold text-gray-500 mb-1 block">Username</label>
+                    <input type="text" id="reg-username" class="w-full border-b-2 border-gray-300 py-2 focus:outline-none focus:border-primary transition-colors text-lg" placeholder="Choose a username">
+                </div>
+                <div class="relative">
+                    <label class="text-xs font-semibold text-gray-500 mb-1 block">Password</label>
+                    <input type="password" id="reg-password" class="w-full border-b-2 border-gray-300 py-2 focus:outline-none focus:border-primary transition-colors text-lg" placeholder="Create a password">
+                </div>
+            </div>
+
+            <button onclick="handleRegister()" class="mt-10 w-full bg-primary text-white py-4 rounded-xl font-bold text-lg shadow-md hover:bg-secondary transition-all active:scale-95 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-user-plus"></i> Create Account
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Dashboard View -->
+    <div id="dashboard-view" class="fixed inset-0 bg-light z-40 flex flex-col transition-transform duration-500 transform translate-x-full overflow-hidden">
+        
+        <header class="bg-primary text-white pt-12 pb-6 px-6 rounded-b-3xl shadow-md relative z-20">
+            <div class="flex justify-between items-center mb-6">
+                <i onclick="openSidebar()" class="fa-solid fa-bars text-xl cursor-pointer active:scale-90 transition-transform p-2 -ml-2"></i>
+                <h1 class="text-xl font-bold tracking-wider">Chase Bank</h1>
+                <i onclick="handleLogout()" class="fa-solid fa-arrow-right-from-bracket text-xl cursor-pointer p-2 -mr-2"></i>
+            </div>
+            
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-accent opacity-90">Good evening,</p>
+                    <h2 class="text-2xl font-semibold" id="user-greeting">User</h2>
+                </div>
+                <div onclick="document.getElementById('profile-upload').click()" class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-primary text-xl font-bold shadow-inner cursor-pointer overflow-hidden border-2 border-white relative active:scale-95 transition-transform" title="Tap to change profile picture">
+                    <img src="" class="w-full h-full object-cover hidden profile-pic-img absolute inset-0 z-10">
+                    <span class="profile-pic-initials relative z-0">U</span>
+                    <div class="absolute bottom-0 right-0 bg-secondary rounded-full w-4 h-4 flex items-center justify-center z-20 border border-white">
+                        <i class="fa-solid fa-camera text-[8px] text-white"></i>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto pb-24 px-4 pt-4 custom-scrollbar">
+            
+            <div class="flex justify-between bg-white rounded-2xl p-4 shadow-sm mb-6">
+                <div onclick="openTransfer()" class="flex flex-col items-center gap-2 cursor-pointer active:scale-95 transition-transform">
+                    <div class="w-12 h-12 rounded-full bg-accent text-primary flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-exchange-alt"></i>
+                    </div>
+                    <span class="text-xs font-medium text-gray-600">Transfer</span>
+                </div>
+                <div class="flex flex-col items-center gap-2 cursor-pointer active:scale-95 transition-transform">
+                    <div class="w-12 h-12 rounded-full bg-accent text-primary flex items-center justify-center text-xl overflow-hidden">
+                        <img src="female_avatar.png" class="w-full h-full object-cover">
+                    </div>
+                    <span class="text-xs font-medium text-gray-600">Zelle</span>
+                </div>
+                <div class="flex flex-col items-center gap-2 cursor-pointer active:scale-95 transition-transform">
+                    <div class="w-12 h-12 rounded-full bg-accent text-primary flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-money-check-dollar"></i>
+                    </div>
+                    <span class="text-xs font-medium text-gray-600">Deposit</span>
+                </div>
+                <div class="flex flex-col items-center gap-2 cursor-pointer active:scale-95 transition-transform">
+                    <div class="w-12 h-12 rounded-full bg-accent text-primary flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-qrcode"></i>
+                    </div>
+                    <span class="text-xs font-medium text-gray-600">Pay</span>
+                </div>
+            </div>
+
+            <!-- Zelle Quick Send Contacts -->
+            <div class="mb-6 bg-white rounded-2xl p-4 shadow-sm border border-gray-50">
+                <h3 class="text-[10px] font-bold text-gray-400 uppercase mb-3 tracking-wider">Quick Send with Zelle</h3>
+                <div class="flex gap-4">
+                    <div class="flex flex-col items-center gap-1 text-center cursor-pointer active:scale-95 transition-transform">
+                        <div class="w-10 h-10 rounded-full overflow-hidden border border-gray-200 bg-white">
+                            <img src="female_avatar.png" class="w-full h-full object-cover">
+                        </div>
+                        <span class="text-[10px] font-bold text-gray-700">Sarah</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1 text-center cursor-pointer active:scale-95 transition-transform">
+                        <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-bold border border-gray-200">
+                            DL
+                        </div>
+                        <span class="text-[10px] font-bold text-gray-700">David L.</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1 text-center cursor-pointer active:scale-95 transition-transform">
+                        <div class="w-10 h-10 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-xs font-bold border border-gray-200">
+                            JM
+                        </div>
+                        <span class="text-[10px] font-bold text-gray-700">Jessica</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1 text-center cursor-pointer active:scale-95 transition-transform">
+                        <div class="w-10 h-10 rounded-full border border-dashed border-gray-300 flex items-center justify-center text-gray-400 hover:text-primary hover:border-primary transition-colors">
+                            <i class="fa-solid fa-plus text-xs"></i>
+                        </div>
+                        <span class="text-[10px] font-bold text-gray-500">Add</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Credit & Offers Quick Cards (Horizontal Scroll) -->
+            <div class="flex gap-4 overflow-x-auto pb-4 pt-1 custom-scrollbar snap-x mb-6">
+                <!-- Credit Score Card -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-50 flex items-center gap-3 min-w-[200px] snap-center">
+                    <div class="w-10 h-10 rounded-full bg-green-50 text-green-600 flex items-center justify-center text-lg"><i class="fa-solid fa-gauge-high"></i></div>
+                    <div>
+                        <p class="text-[9px] text-gray-400 font-bold uppercase tracking-wider">Credit Journey</p>
+                        <p class="text-xs font-bold text-gray-800">745 <span class="text-[9px] text-green-500 font-semibold ml-1">Excellent</span></p>
+                    </div>
+                </div>
+                <!-- Offers Card -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-50 flex items-center gap-3 min-w-[200px] snap-center">
+                    <div class="w-10 h-10 rounded-full bg-yellow-50 text-yellow-600 flex items-center justify-center text-lg"><i class="fa-solid fa-gift"></i></div>
+                    <div>
+                        <p class="text-[9px] text-gray-400 font-bold uppercase tracking-wider">My Offers</p>
+                        <p class="text-xs font-bold text-gray-800">Earn $200 bonus</p>
+                    </div>
+                </div>
+                <!-- Auto Loan -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-50 flex items-center gap-3 min-w-[200px] snap-center">
+                    <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-lg"><i class="fa-solid fa-car"></i></div>
+                    <div>
+                        <p class="text-[9px] text-gray-400 font-bold uppercase tracking-wider">Auto Loans</p>
+                        <p class="text-xs font-bold text-gray-800">Rates from 4.9%</p>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="text-lg font-bold text-gray-800 mb-3 px-2">Your Accounts</h3>
+            <div id="accounts-container" class="space-y-4"></div>
+
+            <div class="mt-6 bg-white rounded-2xl p-5 shadow-sm">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-gray-800">Monthly Spending</h3>
+                    <i class="fa-solid fa-chart-pie text-gray-400"></i>
+                </div>
+                <div class="w-full bg-gray-100 rounded-full h-3 mb-2 flex overflow-hidden">
+                    <div class="bg-primary h-3 rounded-l-full" style="width: 45%"></div>
+                    <div class="bg-secondary h-3" style="width: 30%"></div>
+                    <div class="bg-blue-300 h-3" style="width: 25%"></div>
+                </div>
+                <div class="flex justify-between text-xs text-gray-500">
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-primary inline-block"></span> Food</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-secondary inline-block"></span> Rent</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-blue-300 inline-block"></span> Other</span>
+                </div>
+            </div>
+
+        </main>
+
+        <nav class="bg-white border-t border-gray-200 absolute bottom-0 w-full pb-safe pt-2 px-6 flex justify-between items-center z-30 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+            <div onclick="closeViewsToDashboard()" class="flex flex-col items-center p-2 text-primary cursor-pointer active:scale-95 transition-transform nav-item" data-target="dashboard">
+                <i class="fa-solid fa-wallet text-xl mb-1"></i>
+                <span class="text-[10px] font-semibold">Accounts</span>
+            </div>
+            <div onclick="openCards()" class="flex flex-col items-center p-2 text-gray-400 hover:text-primary active:scale-95 transition-all cursor-pointer nav-item" data-target="cards">
+                <i class="fa-solid fa-credit-card text-xl mb-1"></i>
+                <span class="text-[10px] font-semibold">Cards</span>
+            </div>
+            <div class="relative -top-6">
+                <div onclick="openTransfer()" class="w-14 h-14 bg-primary rounded-full flex items-center justify-center text-white text-2xl shadow-lg border-4 border-light cursor-pointer hover:bg-secondary active:scale-95 transition-all">
+                    <i class="fa-solid fa-exchange-alt"></i>
+                </div>
+            </div>
+            <div onclick="openInvest()" class="flex flex-col items-center p-2 text-gray-400 hover:text-primary active:scale-95 transition-all cursor-pointer nav-item" data-target="invest">
+                <i class="fa-solid fa-chart-line text-xl mb-1"></i>
+                <span class="text-[10px] font-semibold">Invest</span>
+            </div>
+            <div onclick="openMore()" class="flex flex-col items-center p-2 text-gray-400 hover:text-primary active:scale-95 transition-all cursor-pointer nav-item" data-target="more">
+                <i class="fa-solid fa-ellipsis text-xl mb-1"></i>
+                <span class="text-[10px] font-semibold">More</span>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Account Details View -->
+    <div id="transactions-view" class="fixed inset-0 bg-light z-[60] flex flex-col transition-transform duration-500 transform translate-x-full overflow-y-auto pb-safe">
+        <!-- Top bar -->
+        <div class="px-6 pt-12 pb-4 flex justify-between items-center bg-light">
+            <button onclick="closeTransactions()" class="text-primary p-2 -ml-2 active:scale-90 transition-transform">
+                <i class="fa-solid fa-chevron-left text-xl"></i>
+            </button>
+            <button onclick="openSidebar()" class="text-primary p-2 -mr-2 active:scale-90 transition-transform">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+        </div>
+
+        <div class="px-6 pb-4">
+            <h1 id="detail-account-name" class="text-2xl font-bold uppercase tracking-tight text-gray-900">TOTAL CHECKING (...8215)</h1>
+        </div>
+
+        <!-- Account Card -->
+        <div class="px-6 mb-8">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 relative">
+                <div class="flex flex-col items-end mb-6">
+                    <span id="detail-balance" class="text-4xl font-bold text-gray-900">$619.79</span>
+                    <span class="text-xs text-gray-500 mt-1">Available balance</span>
+                </div>
+
+                <div class="border-t border-gray-100 pt-4">
+                    <h3 class="text-sm font-bold text-gray-900 mb-4">Account details</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-gray-500">Available balance</span>
+                            <span class="font-semibold text-gray-900 flex items-center gap-1.5">
+                                <span class="detail-available-balance">$619.79</span>
+                                <i class="fa-regular fa-circle-question text-blue-500 cursor-pointer" onclick="showInfoModal('Available Balance', 'This is the amount of money in your account that is immediately available for withdrawal or to make purchases.')"></i>
+                            </span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-gray-500">Present balance</span>
+                            <span class="font-semibold text-gray-900 flex items-center gap-1.5">
+                                <span class="detail-present-balance">$619.79</span>
+                                <i class="fa-regular fa-circle-question text-blue-500 cursor-pointer" onclick="showInfoModal('Present Balance', 'Present balance is your total account ledger balance, which includes pending transactions that have not yet cleared.')"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Extra Details Container (Hidden by default) -->
+                <div id="details-expanded" class="border-t border-gray-100 pt-4 mt-4 hidden overflow-hidden transition-all duration-300">
+                    <h3 class="text-xs font-bold text-gray-900 mb-3 uppercase tracking-wider">More Account Info</h3>
+                    <div class="space-y-3 text-xs">
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Routing Number</span>
+                            <span class="font-semibold text-gray-800">021000021</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Full Account Number</span>
+                            <span class="font-semibold text-gray-800">8215902143</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Statements</span>
+                            <span class="font-semibold text-gray-800 text-blue-600 flex items-center gap-1">Paperless <i class="fa-solid fa-check-circle"></i></span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Interest Rate (APY)</span>
+                            <span class="font-semibold text-gray-800">0.01%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Show Details Pill -->
+                <div class="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-1/2">
+                    <button onclick="toggleAccountExtraDetails(this)" class="bg-white border border-gray-200 text-blue-600 px-5 py-1.5 rounded-full text-xs font-bold shadow-sm flex items-center gap-1.5 hover:bg-gray-50 transition-colors">
+                        <span>Show details</span> <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Circle Actions -->
+        <div class="flex justify-around px-8 mb-8 mt-2">
+            <div class="flex flex-col items-center gap-2 cursor-pointer group">
+                <div class="w-12 h-12 rounded-full border border-gray-200 bg-white text-blue-600 flex items-center justify-center text-lg shadow-sm group-active:scale-95 transition-transform">
+                    <i class="fa-solid fa-credit-card"></i>
+                </div>
+                <span class="text-xs font-semibold text-blue-600">Pay</span>
+            </div>
+            <div onclick="openTransfer()" class="flex flex-col items-center gap-2 cursor-pointer group">
+                <div class="w-12 h-12 rounded-full border border-gray-200 bg-white text-blue-600 flex items-center justify-center text-lg shadow-sm group-active:scale-95 transition-transform">
+                    <i class="fa-solid fa-exchange-alt"></i>
+                </div>
+                <span class="text-xs font-semibold text-blue-600">Transfer</span>
+            </div>
+            <div class="flex flex-col items-center gap-2 cursor-pointer group">
+                <div class="w-12 h-12 rounded-full border border-gray-200 bg-white text-blue-600 flex items-center justify-center text-lg shadow-sm group-active:scale-95 transition-transform">
+                    <i class="fa-solid fa-ellipsis-h"></i>
+                </div>
+                <span class="text-xs font-semibold text-blue-600">More</span>
+            </div>
+        </div>
+
+        <!-- Manage Account Card -->
+        <div class="px-6 mb-4">
+            <div onclick="openManageAccount()" class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex justify-between items-center cursor-pointer active:scale-[0.99] transition-transform">
+                <div>
+                    <h4 class="font-bold text-gray-800 text-sm">Manage account</h4>
+                    <p class="text-xs text-gray-500 mt-0.5">Access tools & services for your account</p>
+                </div>
+                <i class="fa-solid fa-chevron-right text-gray-300 text-sm"></i>
+            </div>
+        </div>
+
+        <!-- Transactions Card -->
+        <div class="px-6 pb-12">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="p-5 border-b border-gray-100 flex justify-between items-center cursor-pointer active:bg-gray-50 transition-colors">
+                    <h4 class="font-bold text-gray-800 text-sm">See all transactions</h4>
+                    <i class="fa-solid fa-chevron-right text-gray-300 text-sm"></i>
+                </div>
+                <div id="transactions-list" class="divide-y divide-gray-100">
+                    <!-- Dynamic transactions -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transfer View -->
+    <div id="transfer-view" class="fixed inset-0 bg-white z-[70] flex flex-col transition-transform duration-500 transform translate-y-full">
+        <header class="bg-primary text-white pt-12 pb-4 px-4 shadow-md flex items-center">
+            <i onclick="openSidebar()" class="fa-solid fa-bars text-xl cursor-pointer active:scale-90 transition-transform p-2 mr-2"></i>
+            <h1 class="flex-1 text-center text-lg font-bold">Transfer Money</h1>
+            <button onclick="closeTransfer()" class="p-2 ml-2 active:bg-secondary rounded-full transition-colors">
+                <i class="fa-solid fa-times text-xl"></i>
+            </button>
+        </header>
+        
+        <div class="flex-1 overflow-y-auto p-6 flex flex-col gap-6 custom-scrollbar">
+            <!-- From Account -->
+            <div class="border rounded-2xl p-4 border-gray-200 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all">
+                <label class="text-xs text-gray-500 font-semibold mb-1 block">From Account</label>
+                <select id="transfer-from-select" class="w-full text-base font-semibold text-gray-800 outline-none bg-transparent appearance-none">
+                    <option value="checking">Chase Checking (...8215) - $619.79</option>
+                    <option value="savings">Chase Savings (...5678) - $45,000.00</option>
+                </select>
+            </div>
+
+            <!-- Destination Category Tab Selector -->
+            <div>
+                <label class="text-xs text-gray-500 font-semibold mb-2 block">Transfer To</label>
+                <div class="grid grid-cols-4 gap-1 bg-gray-100 p-1 rounded-xl text-xs font-semibold">
+                    <button type="button" onclick="switchTransferTab('chase')" id="tab-btn-chase" class="transfer-tab-btn py-2 text-center rounded-lg bg-white text-primary shadow-sm">Chase</button>
+                    <button type="button" onclick="switchTransferTab('banks')" id="tab-btn-banks" class="transfer-tab-btn py-2 text-center rounded-lg text-gray-500">Other Banks</button>
+                    <button type="button" onclick="switchTransferTab('apps')" id="tab-btn-apps" class="transfer-tab-btn py-2 text-center rounded-lg text-gray-500">Apps</button>
+                    <button type="button" onclick="switchTransferTab('wire')" id="tab-btn-wire" class="transfer-tab-btn py-2 text-center rounded-lg text-gray-500">Wire/ACH</button>
+                </div>
+            </div>
+
+            <!-- Destination Sub-views based on Tab Selection -->
+            <div class="border rounded-2xl p-4 border-gray-200 min-h-[100px] flex flex-col justify-center bg-gray-50">
+                
+                <!-- Chase Dest Container -->
+                <div id="dest-container-chase" class="transfer-dest-section">
+                    <label class="text-xs text-gray-400 font-semibold mb-1 block">Select Chase Account</label>
+                    <select class="w-full text-base font-semibold text-gray-800 outline-none bg-transparent appearance-none">
+                        <option>Chase Savings (...5678)</option>
+                        <option>Chase Sapphire Reserve (...9012)</option>
+                    </select>
+                </div>
+
+                <!-- Other Banks Dest Container -->
+                <div id="dest-container-banks" class="transfer-dest-section hidden">
+                    <label class="text-xs text-gray-400 font-semibold mb-1 block">Select Recipient Bank</label>
+                    <select class="w-full text-base font-semibold text-gray-800 outline-none bg-transparent appearance-none">
+                        <option>Wells Fargo Bank (...4432)</option>
+                        <option>Bank of America (...8891)</option>
+                        <option>Citibank (...0219)</option>
+                        <option>Capital One (...5662)</option>
+                        <option>US Bank (...3302)</option>
+                    </select>
+                </div>
+
+                <!-- Apps Dest Container -->
+                <div id="dest-container-apps" class="transfer-dest-section hidden">
+                    <label class="text-xs text-gray-400 font-semibold mb-2 block">Choose Third-Party Service</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <label class="flex flex-col items-center justify-center p-3 border rounded-xl cursor-pointer bg-white active:bg-gray-100 hover:border-blue-400 transition-colors">
+                            <input type="radio" name="app-dest" class="hidden peer" checked>
+                            <i class="fa-brands fa-paypal text-blue-500 text-xl mb-1"></i>
+                            <span class="text-[10px] font-bold text-gray-600 peer-checked:text-blue-500">PayPal</span>
+                        </label>
+                        <label class="flex flex-col items-center justify-center p-3 border rounded-xl cursor-pointer bg-white active:bg-gray-100 hover:border-blue-400 transition-colors">
+                            <input type="radio" name="app-dest" class="hidden peer">
+                            <i class="fa-solid fa-mobile-screen-button text-sky-500 text-xl mb-1"></i>
+                            <span class="text-[10px] font-bold text-gray-600 peer-checked:text-sky-500">Venmo</span>
+                        </label>
+                        <label class="flex flex-col items-center justify-center p-3 border rounded-xl cursor-pointer bg-white active:bg-gray-100 hover:border-blue-400 transition-colors">
+                            <input type="radio" name="app-dest" class="hidden peer">
+                            <i class="fa-solid fa-dollar-sign text-green-500 text-xl mb-1"></i>
+                            <span class="text-[10px] font-bold text-gray-600 peer-checked:text-green-500">Cash App</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Wire/ACH Dest Container -->
+                <div id="dest-container-wire" class="transfer-dest-section hidden">
+                    <label class="text-xs text-gray-400 font-semibold mb-2 block">Select Transfer Method</label>
+                    <div class="space-y-2">
+                        <label class="flex items-center gap-3 p-3 border rounded-xl bg-white cursor-pointer active:bg-gray-100">
+                            <input type="radio" name="wire-method" class="text-primary" checked>
+                            <div>
+                                <p class="text-xs font-bold text-gray-700">Same-Day Wire Transfer</p>
+                                <p class="text-[10px] text-gray-400">$25.00 fee applies</p>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 border rounded-xl bg-white cursor-pointer active:bg-gray-100">
+                            <input type="radio" name="wire-method" class="text-primary">
+                            <div>
+                                <p class="text-xs font-bold text-gray-700">Standard ACH Transfer</p>
+                                <p class="text-[10px] text-gray-400">1-2 Business Days (Free)</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Amount Entry -->
+            <div class="text-center py-6">
+                <label class="text-sm text-gray-500 font-semibold mb-2 block">Amount</label>
+                <div class="flex items-center justify-center text-5xl font-bold text-gray-800">
+                    <span class="text-gray-400 mr-1">$</span>
+                    <input type="number" id="transfer-amount-input" placeholder="0.00" class="w-48 text-center outline-none bg-transparent placeholder-gray-300">
+                </div>
+            </div>
+            
+            <button onclick="executeTransfer()" class="mt-auto w-full bg-primary text-white py-4 rounded-xl font-bold text-lg shadow-md hover:bg-secondary active:scale-95 transition-all flex items-center justify-center gap-2">
+                <i class="fa-solid fa-paper-plane"></i> Review Transfer
+            </button>
+        </div>
+    </div>
+
+    <!-- Cards View -->
+    <div id="cards-view" class="fixed inset-0 bg-light z-[60] flex flex-col transition-transform duration-500 transform translate-x-full">
+        <header class="bg-primary text-white pt-12 pb-4 px-4 shadow-md flex items-center">
+            <i onclick="openSidebar()" class="fa-solid fa-bars text-xl cursor-pointer active:scale-90 transition-transform p-2 mr-2"></i>
+            <h1 class="flex-1 text-center text-lg font-bold pr-10">Card Management</h1>
+        </header>
+        <div class="flex-1 overflow-y-auto p-6 bg-light custom-scrollbar pb-24 perspective-1000">
+            
+            <!-- 3D Flipping Card -->
+            <div onclick="this.querySelector('.card-inner').classList.toggle('rotate-y-180')" class="w-full h-48 relative cursor-pointer group mb-8 perspective-1000">
+                <div class="card-inner w-full h-full relative transition-transform duration-700 transform-style-3d rounded-2xl shadow-xl">
+                    
+                    <!-- Front of Card -->
+                    <div class="absolute inset-0 backface-hidden bg-gradient-to-tr from-gray-900 to-gray-700 rounded-2xl p-6 flex flex-col justify-between text-white overflow-hidden">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-5 rounded-full -mr-10 -mt-10 pointer-events-none"></div>
+                        <div class="flex justify-between items-start relative z-10 pointer-events-none">
+                            <div class="text-lg font-bold tracking-widest italic">CHASE</div>
+                            <i class="fa-brands fa-cc-visa text-4xl"></i>
+                        </div>
+                        <div class="relative z-10 pointer-events-none">
+                            <div class="font-mono text-xl tracking-widest mb-2">**** **** **** 9012</div>
+                            <div class="flex justify-between text-xs font-mono uppercase opacity-80">
+                                <span class="card-holder-name-display">User</span>
+                                <span>12/30</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Back of Card -->
+                    <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-tr from-gray-700 to-gray-900 rounded-2xl flex flex-col text-white overflow-hidden border border-gray-600">
+                        <div class="w-full h-10 bg-black mt-6 opacity-90"></div>
+                        <div class="px-4 py-4 flex flex-col gap-2">
+                            <div class="w-full h-8 bg-gray-200 rounded flex items-center justify-end px-3 text-black font-mono text-sm italic relative">
+                                <div class="absolute left-3 text-gray-500 opacity-60 font-sans text-xs">Authorized Signature</div>
+                                123
+                            </div>
+                            <div class="font-mono text-xs tracking-widest text-center mt-2 text-gray-300">
+                                4147 2021 3456 9012
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            
+            <h3 class="text-lg font-bold text-gray-800 mb-4">Card Controls</h3>
+            <div class="bg-white rounded-2xl shadow-sm overflow-hidden mb-6">
+                <div class="flex justify-between items-center p-4 border-b border-gray-50">
+                    <div class="flex items-center gap-3 text-gray-700">
+                        <div class="w-10 h-10 rounded-full bg-accent text-primary flex items-center justify-center"><i class="fa-solid fa-lock"></i></div>
+                        <div>
+                            <p class="font-semibold text-sm">Lock Card</p>
+                            <p class="text-xs text-gray-500">Prevent new purchases</p>
+                        </div>
+                    </div>
+                    <input type="checkbox" class="w-10 h-6 rounded-full bg-gray-300 appearance-none relative cursor-pointer outline-none checked:bg-primary transition-colors after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-transform checked:after:translate-x-4 shadow-inner">
+                </div>
+                <div class="flex justify-between items-center p-4 border-b border-gray-50 active:bg-gray-50 cursor-pointer transition-colors">
+                    <div class="flex items-center gap-3 text-gray-700">
+                        <div class="w-10 h-10 rounded-full bg-accent text-primary flex items-center justify-center"><i class="fa-solid fa-plane"></i></div>
+                        <div>
+                            <p class="font-semibold text-sm">Travel Notice</p>
+                            <p class="text-xs text-gray-500">Let us know when traveling</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-gray-300"></i>
+                </div>
+                <div class="flex justify-between items-center p-4 active:bg-gray-50 cursor-pointer transition-colors">
+                    <div class="flex items-center gap-3 text-gray-700">
+                        <div class="w-10 h-10 rounded-full bg-red-100 text-red-500 flex items-center justify-center"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <div>
+                            <p class="font-semibold text-sm">Report Lost or Stolen</p>
+                            <p class="text-xs text-gray-500">Replace your card immediately</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-gray-300"></i>
+                </div>
+            </div>
+            
+            <button class="w-full bg-white text-primary border border-primary py-4 rounded-xl font-bold shadow-sm hover:bg-accent active:scale-95 transition-all flex justify-center items-center gap-2">
+                <i class="fa-solid fa-plus"></i> Add to Apple Wallet
+            </button>
+        </div>
+    </div>
+
+    <!-- More/Settings View -->
+    <div id="more-view" class="fixed inset-0 bg-light z-[60] flex flex-col transition-transform duration-500 transform translate-x-full">
+        <header class="bg-primary text-white pt-12 pb-4 px-4 shadow-md flex items-center">
+            <i onclick="openSidebar()" class="fa-solid fa-bars text-xl cursor-pointer active:scale-90 transition-transform p-2 mr-2"></i>
+            <h1 class="flex-1 text-center text-lg font-bold pr-10">Menu & Settings</h1>
+        </header>
+        <div class="flex-1 overflow-y-auto px-4 py-6 bg-light custom-scrollbar pb-24">
+            
+            <h3 class="font-bold text-gray-800 mb-3 px-2 text-sm uppercase tracking-wide">Account Services</h3>
+            <div class="bg-white rounded-2xl shadow-sm overflow-hidden mb-6">
+                <div onclick="openSettingsPanel('profile')" class="flex items-center p-4 border-b border-gray-50 active:bg-gray-50 cursor-pointer transition-colors">
+                    <i class="fa-solid fa-user-pen w-8 text-primary text-lg text-center"></i>
+                    <span class="font-medium text-gray-700 flex-1 text-sm ml-2">Profile & Settings</span>
+                    <i class="fa-solid fa-chevron-right text-gray-300 text-xs"></i>
+                </div>
+                <div onclick="openTransfer();" class="flex items-center p-4 border-b border-gray-50 active:bg-gray-50 cursor-pointer transition-colors">
+                    <i class="fa-solid fa-exchange-alt w-8 text-primary text-lg text-center"></i>
+                    <span class="font-medium text-gray-700 flex-1 text-sm ml-2">Transfer & Pay</span>
+                    <i class="fa-solid fa-chevron-right text-gray-300 text-xs"></i>
+                </div>
+                <div onclick="openSettingsPanel('documents')" class="flex items-center p-4 border-b border-gray-50 active:bg-gray-50 cursor-pointer transition-colors">
+                    <i class="fa-solid fa-paperclip w-8 text-primary text-lg text-center"></i>
+                    <span class="font-medium text-gray-700 flex-1 text-sm ml-2">Account Documents</span>
+                    <i class="fa-solid fa-chevron-right text-gray-300 text-xs"></i>
+                </div>
+                <div onclick="openSettingsPanel('security')" class="flex items-center p-4 border-b border-gray-50 active:bg-gray-50 cursor-pointer transition-colors">
+                    <i class="fa-solid fa-shield-alt w-8 text-primary text-lg text-center"></i>
+                    <span class="font-medium text-gray-700 flex-1 text-sm ml-2">Security Center</span>
+                    <i class="fa-solid fa-chevron-right text-gray-300 text-xs"></i>
+                </div>
+                <div onclick="openSettingsPanel('newaccount')" class="flex items-center p-4 border-b border-gray-50 active:bg-gray-50 cursor-pointer transition-colors">
+                    <i class="fa-solid fa-building-columns w-8 text-primary text-lg text-center"></i>
+                    <span class="font-medium text-gray-700 flex-1 text-sm ml-2">Open a New Account</span>
+                    <i class="fa-solid fa-chevron-right text-gray-300 text-xs"></i>
+                </div>
+            </div>
+
+            <h3 class="font-bold text-gray-800 mb-3 px-2 text-sm uppercase tracking-wide">Help & Support</h3>
+            <div class="bg-white rounded-2xl shadow-sm overflow-hidden mb-6">
+                <div onclick="openSettingsPanel('faq')" class="flex items-center p-4 border-b border-gray-50 active:bg-gray-50 cursor-pointer transition-colors">
+                    <i class="fa-solid fa-circle-question w-8 text-primary text-lg text-center"></i>
+                    <span class="font-medium text-gray-700 flex-1 text-sm ml-2">FAQs</span>
+                    <i class="fa-solid fa-chevron-right text-gray-300 text-xs"></i>
+                </div>
+                <div onclick="openSettingsPanel('atm')" class="flex items-center p-4 border-b border-gray-50 active:bg-gray-50 cursor-pointer transition-colors">
+                    <i class="fa-solid fa-location-dot w-8 text-primary text-lg text-center"></i>
+                    <span class="font-medium text-gray-700 flex-1 text-sm ml-2">Find ATM/Branch</span>
+                    <i class="fa-solid fa-chevron-right text-gray-300 text-xs"></i>
+                </div>
+                <div onclick="openSettingsPanel('contact')" class="flex items-center p-4 border-b border-gray-50 active:bg-gray-50 cursor-pointer transition-colors">
+                    <i class="fa-solid fa-phone w-8 text-primary text-lg text-center"></i>
+                    <span class="font-medium text-gray-700 flex-1 text-sm ml-2">Contact Us</span>
+                    <i class="fa-solid fa-chevron-right text-gray-300 text-xs"></i>
+                </div>
+            </div>
+            
+            <button onclick="handleLogout()" class="w-full bg-white text-red-500 py-4 rounded-xl font-bold shadow-sm border border-red-100 hover:bg-red-50 active:scale-95 transition-all">
+                Sign Out
+            </button>
+            <p class="text-center text-xs text-gray-400 mt-6 mb-10">Chase Bank App v1.0.0</p>
+        </div>
+    </div>
+
+    <!-- Invest View -->
+    <div id="invest-view" class="fixed inset-0 bg-light z-[60] flex flex-col transition-transform duration-500 transform translate-x-full">
+        <header class="bg-primary text-white pt-12 pb-4 px-4 shadow-md flex items-center">
+            <i onclick="openSidebar()" class="fa-solid fa-bars text-xl cursor-pointer active:scale-90 transition-transform p-2 mr-2"></i>
+            <h1 class="flex-1 text-center text-lg font-bold pr-10">Investments</h1>
+        </header>
+        
+        <div class="flex-1 overflow-y-auto p-6 bg-light pb-24 custom-scrollbar">
+            <!-- Portfolio Card -->
+            <div class="bg-gradient-to-tr from-primary to-secondary text-white rounded-2xl p-6 shadow-md mb-6 relative overflow-hidden">
+                <div class="absolute -top-10 -right-10 w-32 h-32 bg-white opacity-5 rounded-full pointer-events-none"></div>
+                <p class="text-xs text-accent opacity-90">Portfolio Value</p>
+                <h2 class="text-3xl font-bold mt-1">$15,240.50</h2>
+                <p class="text-xs text-green-300 mt-2 flex items-center gap-1">
+                    <i class="fa-solid fa-arrow-trend-up"></i> +$357.20 (2.4%) Today
+                </p>
+            </div>
+
+            <!-- Wealth Management Block -->
+            <h3 class="text-base font-bold text-gray-800 mb-3">Chase Wealth Management</h3>
+            <div class="bg-white rounded-2xl p-4 shadow-sm mb-6 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-accent text-primary flex items-center justify-center text-lg"><i class="fa-solid fa-user-tie"></i></div>
+                    <div>
+                        <p class="text-xs font-bold text-gray-700">Financial Advisor</p>
+                        <p class="text-[10px] text-gray-400">Connect with an expert</p>
+                    </div>
+                </div>
+                <button class="bg-primary text-white px-3 py-1.5 rounded-lg text-xs font-bold active:scale-95 transition-transform">Consult</button>
+            </div>
+
+            <!-- Watchlist Section -->
+            <h3 class="text-base font-bold text-gray-800 mb-3">Stock Watchlist</h3>
+            <div class="bg-white rounded-2xl shadow-sm divide-y divide-gray-100 overflow-hidden mb-6">
+                <div class="p-4 flex justify-between items-center">
+                    <div>
+                        <p class="text-xs font-bold text-gray-700">Apple Inc. (AAPL)</p>
+                        <p class="text-[10px] text-gray-400">10 shares owned</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs font-bold text-gray-700">$189.84</p>
+                        <p class="text-[10px] text-green-500 font-bold">+1.24%</p>
+                    </div>
+                </div>
+                <div class="p-4 flex justify-between items-center">
+                    <div>
+                        <p class="text-xs font-bold text-gray-700">Tesla Inc. (TSLA)</p>
+                        <p class="text-[10px] text-gray-400">5 shares owned</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs font-bold text-gray-700">$218.39</p>
+                        <p class="text-[10px] text-red-500 font-bold">-0.85%</p>
+                    </div>
+                </div>
+                <div class="p-4 flex justify-between items-center">
+                    <div>
+                        <p class="text-xs font-bold text-gray-700">Microsoft Corp. (MSFT)</p>
+                        <p class="text-[10px] text-gray-400">0 shares owned</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs font-bold text-gray-700">$415.50</p>
+                        <p class="text-[10px] text-green-500 font-bold">+0.45%</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Open Brokerage Account -->
+            <button class="w-full bg-primary text-white py-4 rounded-xl font-bold text-base shadow-sm hover:bg-secondary active:scale-95 transition-all">
+                Open a JP Morgan Brokerage Account
+            </button>
+        </div>
+    </div>
+
+    <!-- Manage Account View -->
+    <div id="manage-account-view" class="fixed inset-0 bg-light z-[75] flex flex-col transition-transform duration-500 transform translate-x-full">
+        <header class="bg-primary text-white pt-12 pb-4 px-4 shadow-md flex items-center">
+            <button onclick="closeManageAccount()" class="text-white p-2 -ml-2 active:scale-90 transition-transform">
+                <i class="fa-solid fa-chevron-left text-xl"></i>
+            </button>
+            <h1 class="flex-1 text-center text-lg font-bold pr-10">Manage Account</h1>
+        </header>
+        <div class="flex-1 overflow-y-auto p-6 space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm p-4 space-y-4">
+                <h3 class="font-bold text-gray-800 text-sm border-b pb-2">Debit Card Settings</h3>
+                <div class="flex justify-between items-center py-2">
+                    <div>
+                        <p class="text-xs font-bold text-gray-700">Lock Debit Card</p>
+                        <p class="text-[10px] text-gray-400">Instantly disable your debit card</p>
+                    </div>
+                    <input type="checkbox" class="w-10 h-6 rounded-full bg-gray-300 appearance-none relative cursor-pointer outline-none checked:bg-primary transition-colors after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-transform checked:after:translate-x-4 shadow-inner">
+                </div>
+                <div class="flex justify-between items-center py-2 cursor-pointer active:bg-gray-50">
+                    <div>
+                        <p class="text-xs font-bold text-gray-700">Change Debit Card PIN</p>
+                        <p class="text-[10px] text-gray-400">Set a new 4-digit code</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-gray-300"></i>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm p-4 space-y-4">
+                <h3 class="font-bold text-gray-800 text-sm border-b pb-2">Alerts & Notifications</h3>
+                <div class="flex justify-between items-center py-2">
+                    <div>
+                        <p class="text-xs font-bold text-gray-700">Balance Alerts</p>
+                        <p class="text-[10px] text-gray-400">Notify when balance is below $100</p>
+                    </div>
+                    <input type="checkbox" checked class="w-10 h-6 rounded-full bg-gray-300 appearance-none relative cursor-pointer outline-none checked:bg-primary transition-colors after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-transform checked:after:translate-x-4 shadow-inner">
+                </div>
+                <div class="flex justify-between items-center py-2">
+                    <div>
+                        <p class="text-xs font-bold text-gray-700">Transaction Alerts</p>
+                        <p class="text-[10px] text-gray-400">Alert for transactions over $500</p>
+                    </div>
+                    <input type="checkbox" checked class="w-10 h-6 rounded-full bg-gray-300 appearance-none relative cursor-pointer outline-none checked:bg-primary transition-colors after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-transform checked:after:translate-x-4 shadow-inner">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Alert/Info Modal -->
+    <div id="info-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-6">
+        <div onclick="closeInfoModal()" class="absolute inset-0 bg-black bg-opacity-40"></div>
+        <div class="bg-white rounded-3xl p-6 shadow-2xl relative z-10 w-full max-w-sm animate-slide-up">
+            <h3 id="info-modal-title" class="font-bold text-lg text-gray-900 mb-2">Available Balance</h3>
+            <p id="info-modal-text" class="text-sm text-gray-600 leading-relaxed">This is the amount of money in your account that is immediately available for withdrawal or to make purchases.</p>
+            <button onclick="closeInfoModal()" class="mt-6 w-full bg-primary text-white py-3 rounded-xl font-bold hover:bg-secondary active:scale-95 transition-all">Got it</button>
+        </div>
+    </div>
+
+    <!-- Sidebar Menu -->
+    <div id="sidebar-view" class="fixed inset-0 z-[80] hidden">
+        <div id="sidebar-overlay" onclick="closeSidebar()" class="absolute inset-0 bg-black bg-opacity-50 opacity-0 transition-opacity duration-300 cursor-pointer"></div>
+        <div id="sidebar-content" class="absolute left-0 top-0 bottom-0 w-3/4 max-w-sm bg-white shadow-2xl transform -translate-x-full transition-transform duration-300 flex flex-col">
+            <div class="p-6 bg-primary text-white h-48 flex flex-col justify-end relative overflow-hidden">
+                <div class="absolute -top-10 -right-10 w-40 h-40 bg-white opacity-5 rounded-full"></div>
+                <div class="w-16 h-16 rounded-full bg-white text-primary flex items-center justify-center font-bold text-2xl mb-3 overflow-hidden shadow-inner border-2 border-white relative">
+                    <img src="" class="w-full h-full object-cover hidden profile-pic-img absolute inset-0 z-10">
+                    <span class="profile-pic-initials relative z-0">U</span>
+                </div>
+                <h2 class="font-bold text-xl" id="sidebar-name">User</h2>
+                <p class="text-xs text-accent opacity-80">Member since 2021</p>
+            </div>
+            <div class="flex-1 overflow-y-auto py-2">
+                <a href="#" onclick="closeViewsToDashboard(); closeSidebar();" class="flex items-center px-6 py-4 hover:bg-accent active:bg-gray-100 text-gray-700 transition-colors border-l-4 border-transparent hover:border-primary">
+                    <i class="fa-solid fa-house w-8 text-lg text-primary"></i> <span class="font-medium">Home</span>
+                </a>
+                <a href="#" onclick="closeViewsToDashboard(); closeSidebar();" class="flex items-center px-6 py-4 hover:bg-accent active:bg-gray-100 text-gray-700 transition-colors border-l-4 border-transparent hover:border-primary">
+                    <i class="fa-solid fa-wallet w-8 text-lg text-primary"></i> <span class="font-medium">Accounts</span>
+                </a>
+                <a href="#" onclick="openTransfer(); closeSidebar();" class="flex items-center px-6 py-4 hover:bg-accent active:bg-gray-100 text-gray-700 transition-colors border-l-4 border-transparent hover:border-primary">
+                    <i class="fa-solid fa-exchange-alt w-8 text-lg text-primary"></i> <span class="font-medium">Transfers & Pay</span>
+                </a>
+                <a href="#" class="flex items-center px-6 py-4 hover:bg-accent active:bg-gray-100 text-gray-700 transition-colors border-l-4 border-transparent hover:border-primary">
+                    <i class="fa-solid fa-file-invoice-dollar w-8 text-lg text-primary"></i> <span class="font-medium">Statements & Docs</span>
+                </a>
+                <a href="#" class="flex items-center px-6 py-4 hover:bg-accent active:bg-gray-100 text-gray-700 transition-colors border-l-4 border-transparent hover:border-primary">
+                    <i class="fa-solid fa-bell w-8 text-lg text-primary"></i> <span class="font-medium">Alerts</span>
+                </a>
+                <a href="#" class="flex items-center px-6 py-4 hover:bg-accent active:bg-gray-100 text-gray-700 transition-colors border-l-4 border-transparent hover:border-primary">
+                    <i class="fa-solid fa-shield-alt w-8 text-lg text-primary"></i> <span class="font-medium">Security Center</span>
+                </a>
+            </div>
+            <div class="p-6 border-t border-gray-100 bg-gray-50">
+                <button onclick="handleLogout()" class="text-red-500 font-bold flex items-center w-full active:scale-95 transition-transform">
+                    <i class="fa-solid fa-arrow-right-from-bracket mr-3 text-lg"></i> Sign Out
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Detail Panel (dynamic content) -->
+    <div id="settings-panel-view" class="fixed inset-0 bg-light z-[90] flex flex-col transition-transform duration-400 transform translate-x-full">
+        <header class="bg-primary text-white pt-12 pb-4 px-4 shadow-md flex items-center">
+            <button onclick="closeSettingsPanel()" class="text-white p-2 -ml-2 active:scale-90 transition-transform">
+                <i class="fa-solid fa-chevron-left text-xl"></i>
+            </button>
+            <h1 id="settings-panel-title" class="flex-1 text-center text-lg font-bold pr-10">Details</h1>
+        </header>
+        <div id="settings-panel-body" class="flex-1 overflow-y-auto p-6 custom-scrollbar pb-24 space-y-4">
+            <!-- Injected dynamically by JS -->
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
